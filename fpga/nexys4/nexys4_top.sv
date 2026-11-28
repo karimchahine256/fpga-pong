@@ -1,4 +1,5 @@
 module nexys4_top (
+    input  logic        PS2_CLK, PS2_DATA,
     input  logic        CLK100MHZ,
     input  logic        CPU_RESETN,            // red reset button, active-low
     input  logic        BTNU, BTND, BTNL, BTNR,
@@ -8,6 +9,8 @@ module nexys4_top (
 );
 
 logic reset, fstart, fend, video_on;
+logic [7:0] kbCode;
+logic kbValid, kbW, kbS, kbUp, kbDown;
 logic [9:0] hc, vc;
 logic [6:0] sync1, sync2;
 logic [2:0] swPrev;
@@ -34,12 +37,16 @@ always_ff @(posedge clk25) begin
   sync2 <= sync1;
 end
 
+ps2_rx ps2 (.clk(clk25), .reset(reset), .ps2_clk(PS2_CLK), .ps2_data(PS2_DATA), .code(kbCode), .valid(kbValid));
+
+keyboard kb (.clk(clk25), .reset(reset), .code(kbCode), .valid(kbValid), .w(kbW), .s(kbS), .up(kbUp), .down(kbDown));
+
 frame_counter fc (.clk(clk25), .reset(reset), .cen(1'b1), .hc(hc), .vc(vc), .fstart(fstart), .fend(fend));
 
 vga_sync vs (.hc(hc), .vc(vc), .hsync(VGA_HS), .vsync(VGA_VS), .video_on(video_on));
 
 render r (.clk(clk25), .reset(game_reset),
-          .p1_up(sync2[6]), .p1_down(sync2[5]), .p2_up(sync2[4]), .p2_down(sync2[3]),
+          .p1_up(sync2[6] | kbW), .p1_down(sync2[5] | kbS), .p2_up(sync2[4] | kbUp), .p2_down(sync2[3] | kbDown),
           .mode(sync2[2]), .difficulty(sync2[1:0]),
           .fend(fend), .hc(hc), .vc(vc), .video_on(video_on),
           .R(VGA_R), .G(VGA_G), .B(VGA_B),
