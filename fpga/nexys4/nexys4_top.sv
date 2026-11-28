@@ -37,7 +37,7 @@ always_ff @(posedge clk25) begin
   sync2 <= sync1;
 end
 
-ps2_rx ps2 (.clk(clk25), .reset(reset), .ps2_clk(PS2_CLK), .ps2_data(PS2_DATA), .code(kbCode), .valid(kbValid));
+ps2 ps (.clk(clk25), .reset(reset), .ps2_clk(PS2_CLK), .ps2_data(PS2_DATA), .code(kbCode), .valid(kbValid));
 
 keyboard kb (.clk(clk25), .reset(reset), .code(kbCode), .valid(kbValid), .w(kbW), .s(kbS), .up(kbUp), .down(kbDown));
 
