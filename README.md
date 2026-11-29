@@ -35,6 +35,8 @@ You can play it in your browser! Go to [VGA Playground](https://vga-playground.c
 
 - `nexys4_top` (in `fpga/nexys4/`): top level for the Nexys 4 board. Makes a 25 MHz pixel clock from the 100 MHz board clock with the Clocking Wizard (an MMCM), passes the buttons and switches through two-flip-flop synchronizers, restarts the game when a switch changes, and drives the board's 12-bit VGA port (all 4 bits per colour).
 
+- `ps2` and `keyboard`: keyboard input on the Nexys 4. The board turns a USB keyboard into the old PS/2 protocol (a clock and a data line). `ps2` synchronizes both lines, shifts in one bit on each falling edge of the PS/2 clock, and outputs each 8-bit scan code with a one-cycle `valid` pulse. `keyboard` turns those codes into held keys: a key's code means pressed, `F0` before it means released, and `E0` marks the arrow keys.
+
 - Gamepad input uses the Gamepad Pmod driver (`gamepad_pmod.v` by Pat Deegan, Apache-2.0), which is already included in VGA Playground's Gamepad example.
 
   
@@ -89,11 +91,13 @@ Status: working on an original Nexys 4.
 
 | Control | Board |
 |---|---|
-| Player 1 up / down | BTNU / BTND |
-| Player 2 up / down | BTNL / BTNR |
+| Player 1 up / down | BTNU / BTND, or W / S |
+| Player 2 up / down | BTNL / BTNR, or Up / Down arrows |
 | Mode (off = 2-player, on = vs computer) | SW2 |
 | Difficulty | SW1-SW0 |
 | Reset | CPU_RESET (red button) |
+
+The keyboard plugs into the board's USB host port. It needs to be a plain wired USB keyboard; wireless dongles and keyboards with built-in hubs usually don't work with the board's USB chip.
 
 Pick the constraints file that matches the name printed on the board:
 - `nexys_a7.xdc` for a Nexys A7 or Nexys 4 DDR
@@ -132,5 +136,4 @@ Timing passes with WNS +22.5 ns. The first version ran everything on the 100 MHz
 - [x] restart the game when the difficulty or mode switches change
 - [x] 25 MHz clock so timing passes
 - [x] boot from the board's flash
-- [ ] USB keyboard controls (PS/2 through the board's USB host port)
-- [ ] sound on hits and points
+- [ ] USB keyboard controls (written, still to be tested on the board)
